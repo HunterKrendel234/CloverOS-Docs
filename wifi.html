@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wi-Fi, панель и Clever Show · Документация ROS 2</title>
+  <link rel="stylesheet" href="docs.css">
+  <script defer src="docs-search.js"></script>
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <div class="docs-backdrop" id="docs-backdrop"></div>
+  <div class="docs-shell">
+    <aside class="docs-sidebar" id="docs-sidebar">
+      <div class="docs-brand">
+        <a href="index.html">
+          <strong>Документация ROS 2</strong>
+          <span>Ubuntu 24.04 · ROS 2 Jazzy · Python 3.12</span>
+        </a>
+      </div>
+      <div class="docs-search-wrap">
+        <input class="docs-search-input" id="docs-search" type="search" placeholder="Поиск по документации…" autocomplete="off">
+        <div class="docs-search-results" id="docs-search-results"></div>
+      </div>
+      <nav class="docs-nav" aria-label="Разделы документации">
+        <div class="docs-nav-group"><div class="docs-nav-label">Начало работы</div><a href="index.html">Обзор CloverOS</a><a href="image.html">Скачивание и установка образа</a><a href="wifi.html" class="active">Wi-Fi, панель и Clever Show</a><a href="config.html">Конфиг clover.yaml и selfcheck</a></div><div class="docs-nav-group"><div class="docs-nav-label">Настройка и навигация</div><a href="camera_setup.html">Настройка камеры</a><a href="aruco.html">Визуальные маркеры (ArUco)</a><a href="optical_flow.html">Навигация по Optical Flow</a><a href="frames.html">Системы координат (TF2)</a></div><div class="docs-nav-group"><div class="docs-nav-label">Программирование (ROS 2)</div><a href="programming.html">Программирование на ROS 2</a><a href="simple_offboard.html">Автономный полёт (OFFBOARD)</a><a href="snippets.html">Примеры кода и сниппеты</a><a href="camera.html">Компьютерное зрение (OpenCV)</a><a href="ros.html">Основы ROS 2 Jazzy</a><a href="mavros.html">MAVROS 2</a></div><div class="docs-nav-group"><div class="docs-nav-label">Периферия и инструменты</div><a href="laser.html">Лазерный дальномер VL53L1X</a><a href="leds.html">Светодиодная лента WS281x</a><a href="gpio.html">Работа с GPIO, серво и магнитом</a><a href="sonar.html">Ультразвуковой дальномер HC-SR04</a><a href="rviz.html">Визуализация: панель, RViz2 и rqt</a><a href="autolaunch.html">Автозапуск ПО (systemd и launch)</a></div>
+      </nav>
+      <div class="docs-sidebar-footer">
+        <a href="https://github.com/HunterKrendel234/CloverOS" target="_blank" rel="noopener"><span>GitHub CloverOS</span><span>↗</span></a>
+        <a href="https://clover.coex.tech/ru/" target="_blank" rel="noopener"><span>Оригинал Clover (coex.tech)</span><span>↗</span></a>
+      </div>
+    </aside>
+
+    <div class="docs-main">
+      <header class="docs-topbar">
+        <div class="docs-topbar-left">
+          <button class="docs-menu-btn" id="menu-toggle" type="button" aria-label="Меню">☰</button>
+          <span class="docs-breadcrumb">Начало работы / Wi-Fi, панель и Clever Show</span>
+        </div>
+        <div class="docs-topbar-right">
+          <a class="docs-top-btn" href="https://clover.coex.tech/ru/" target="_blank" rel="noopener">Оригинал Clover (coex.tech)</a>
+          <button class="docs-top-btn" id="theme-toggle" type="button">Светлая тема</button>
+        </div>
+      </header>
+
+      <main class="docs-content">
+        <h1>Wi-Fi, панель и Clever Show</h1>
+<p class="docs-lead">В режиме «Раздача» подключайтесь прямо к дрону. В режиме «Клиент» подключите дрон и компьютер к одному роутеру.</p>
+
+<h2>Подключение без роутера</h2>
+
+<p>Штатная сеть называется <code>clover-XXXX</code>. Последние четыре знака берутся из серийного номера Raspberry Pi или MAC-адреса. Начальный пароль <code>cloverwifi</code>. Останьтесь в этой сети, даже если телефон сообщает, что интернета нет.</p>
+
+<p>Откройте в браузере <code>http://192.168.11.1/</code>. Дрон использует адрес <code>192.168.11.1/24</code> и сам выдаёт адреса клиентам. Для <a href="image.html">SSH</a> и веб-терминала нужен пароль пользователя <code>clover</code>, он отличается от пароля Wi-Fi.</p>
+
+<h2 id="ini">Настройка clover-wifi.ini</h2>
+
+<p>На компьютере откройте <code>clover-wifi.ini</code> в корне загрузочного раздела карты. На дроне это <code>/boot/firmware/clover-wifi.ini</code>, ссылка <code>/etc/clover/wifi.ini</code> ведёт к тому же файлу. Сохраните секцию <code>[wifi]</code> и названия ключей.</p>
+
+<div class="code-block"><div class="code-head"><span>ini</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>[wifi]
+ssid=
+psk=
+ap_psk=cloverwifi
+client_hostname=
+country=00</code></pre></div>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Ключ</th><th>Как заполнить</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ssid</code> и <code>psk</code></td><td>Для раздачи оставьте оба пустыми. Для подключения к роутеру впишите имя сети и пароль без кавычек.</td></tr>
+    <tr><td><code>ap_psk</code></td><td>Пароль своей точки доступа дрона. Укажите минимум 8 символов. Пустое значение возвращает <code>cloverwifi</code>.</td></tr>
+    <tr><td><code>client_hostname</code></td><td>В режиме клиента задаёт имя в сети. По умолчанию <code>clover</code>. Используйте латинские буквы, цифры и дефисы, до 63 знаков. Если компьютер поддерживает mDNS, имя <code>clover7</code> даст адрес <code>http://clover7.local/</code>.</td></tr>
+    <tr><td><code>country</code></td><td>Код страны для правил Wi-Fi. Исходное значение <code>00</code>. Для своей страны укажите её двухбуквенный код ISO.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>При загрузке <code>clover-wifi.service</code> через NetworkManager пытается подключиться к указанной сети до 30 с. Если подключиться не удалось или заполнено только одно из двух полей, дрон запускает раздачу. При успешном подключении найдите IP в списке клиентов роутера или попробуйте <code>http://clover.local/</code>.</p>
+
+<div class="callout warn"><strong>Смена сети прервёт сеанс</strong>
+Меняйте сеть только на земле. Задайте собственные пароли точки доступа и пользователя, используйте доверенную сеть. Если потеряли доступ, выключите питание после завершения работы системы и очистите <code>ssid</code> и <code>psk</code> на карте.</div>
+
+<p>Для применения правок на дроне перезапустите службу. Когда подключитесь заново, проверьте адрес и журнал.</p>
+
+<div class="code-block"><div class="code-head"><span>bash</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>sudo systemctl restart clover-wifi</code></pre></div>
+
+<div class="code-block"><div class="code-head"><span>bash</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>hostname -I
+journalctl -u clover-wifi -b -n 30 --no-pager</code></pre></div>
+
+<h2 id="dashboard">Что проверить в панели</h2>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Вкладка</th><th>Что посмотреть</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Обзор</td><td>Камеру, карту меток, батарею, дальномер, Wi-Fi и предупреждения.</td></tr>
+    <tr><td>Топики</td><td>Свежие сообщения ROS 2. Чтобы увидеть <code>/mavros/*</code>, снимите флажок «Скрыть MAVLink топики».</td></tr>
+    <tr><td>Изображения</td><td>Потоки main, HD и отладочные кадры ArUco и Optical Flow.</td></tr>
+    <tr><td>3D визуализация</td><td><a href="rviz.html">Координаты и ориентацию</a>, положение меток и цель.</td></tr>
+    <tr><td>Калибровка</td><td>Связь с PX4, состояние моторов, углы и <a href="config.html#autocalib">автокалибровку</a>.</td></tr>
+    <tr><td>Терминал и Логи</td><td>Запуск команд и просмотр журнала нужной службы.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="show">Clever Show</h2>
+
+<p>Клиент для синхронного запуска анимаций выключен по умолчанию. Подключите ноутбук с сервером и дроны к одной сети, которая пропускает широковещательные пакеты. Для каждого дрона задайте своё имя. В <code>~/clever-show/client.ini</code> значение <code>id = /hostname</code> берёт имя системы.</p>
+
+<div class="code-block"><div class="code-head"><span>bash</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>sudo clover-show on       # Включить клиент и синхронизацию времени
+clover-show status        # Проверить службу, сеть и chrony</code></pre></div>
+
+<p>После смены имени перезапустите работающий клиент. Загруженные CSV лежат рядом с <code>client.ini</code>. Перед запуском по расписанию проверьте синхронизацию часов. Для обычных одиночных полётов отключите клиент.</p>
+
+<div class="code-block"><div class="code-head"><span>bash</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>sudo clover-show off</code></pre></div>
+
+        <nav class="docs-pager" aria-label="Навигация по страницам">
+          <a class="pager-link prev" href="image.html"><small>← Назад</small><strong>Скачивание и установка образа</strong></a>
+          <a class="pager-link next" href="config.html"><small>Далее →</small><strong>Конфиг clover.yaml и selfcheck</strong></a>
+        </nav>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

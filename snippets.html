@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Примеры кода и сниппеты · Документация ROS 2</title>
+  <link rel="stylesheet" href="docs.css">
+  <script defer src="docs-search.js"></script>
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <div class="docs-backdrop" id="docs-backdrop"></div>
+  <div class="docs-shell">
+    <aside class="docs-sidebar" id="docs-sidebar">
+      <div class="docs-brand">
+        <a href="index.html">
+          <strong>Документация ROS 2</strong>
+          <span>Ubuntu 24.04 · ROS 2 Jazzy · Python 3.12</span>
+        </a>
+      </div>
+      <div class="docs-search-wrap">
+        <input class="docs-search-input" id="docs-search" type="search" placeholder="Поиск по документации…" autocomplete="off">
+        <div class="docs-search-results" id="docs-search-results"></div>
+      </div>
+      <nav class="docs-nav" aria-label="Разделы документации">
+        <div class="docs-nav-group"><div class="docs-nav-label">Начало работы</div><a href="index.html">Обзор CloverOS</a><a href="image.html">Скачивание и установка образа</a><a href="wifi.html">Wi-Fi, панель и Clever Show</a><a href="config.html">Конфиг clover.yaml и selfcheck</a></div><div class="docs-nav-group"><div class="docs-nav-label">Настройка и навигация</div><a href="camera_setup.html">Настройка камеры</a><a href="aruco.html">Визуальные маркеры (ArUco)</a><a href="optical_flow.html">Навигация по Optical Flow</a><a href="frames.html">Системы координат (TF2)</a></div><div class="docs-nav-group"><div class="docs-nav-label">Программирование (ROS 2)</div><a href="programming.html">Программирование на ROS 2</a><a href="simple_offboard.html">Автономный полёт (OFFBOARD)</a><a href="snippets.html" class="active">Примеры кода и сниппеты</a><a href="camera.html">Компьютерное зрение (OpenCV)</a><a href="ros.html">Основы ROS 2 Jazzy</a><a href="mavros.html">MAVROS 2</a></div><div class="docs-nav-group"><div class="docs-nav-label">Периферия и инструменты</div><a href="laser.html">Лазерный дальномер VL53L1X</a><a href="leds.html">Светодиодная лента WS281x</a><a href="gpio.html">Работа с GPIO, серво и магнитом</a><a href="sonar.html">Ультразвуковой дальномер HC-SR04</a><a href="rviz.html">Визуализация: панель, RViz2 и rqt</a><a href="autolaunch.html">Автозапуск ПО (systemd и launch)</a></div>
+      </nav>
+      <div class="docs-sidebar-footer">
+        <a href="https://github.com/HunterKrendel234/CloverOS" target="_blank" rel="noopener"><span>GitHub CloverOS</span><span>↗</span></a>
+        <a href="https://clover.coex.tech/ru/" target="_blank" rel="noopener"><span>Оригинал Clover (coex.tech)</span><span>↗</span></a>
+      </div>
+    </aside>
+
+    <div class="docs-main">
+      <header class="docs-topbar">
+        <div class="docs-topbar-left">
+          <button class="docs-menu-btn" id="menu-toggle" type="button" aria-label="Меню">☰</button>
+          <span class="docs-breadcrumb">Программирование (ROS 2) / Примеры кода и сниппеты</span>
+        </div>
+        <div class="docs-topbar-right">
+          <a class="docs-top-btn" href="https://clover.coex.tech/ru/" target="_blank" rel="noopener">Оригинал Clover (coex.tech)</a>
+          <button class="docs-top-btn" id="theme-toggle" type="button">Светлая тема</button>
+        </div>
+      </header>
+
+      <main class="docs-content">
+        <h1>Примеры кода и сниппеты</h1>
+<p class="docs-lead">Каждый блок Python можно сохранить в отдельный файл и запустить на Raspberry Pi. Готовые примеры образа находятся в ~/examples/.</p>
+
+<h2 id="read">Узнать режим и заряд</h2>
+
+<p>Начните с программы, которая не включает моторы. Она выводит режим PX4 и напряжение батареи. Уровень заряда в процентах можно посмотреть на вкладке «Обзор».</p>
+
+<div class="code-block"><div class="code-head"><span>python</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>import rclpy
+from clover_peripherals.clover_client import CloverClient
+
+rclpy.init()              # Подключаемся к ROS 2
+clover = CloverClient()   # Создаём клиент
+try:
+    t = clover.get_telemetry()        # Получаем состояние
+    print('Режим:', t.mode)            # Например, POSCTL
+    print(f'Батарея: {t.voltage:.2f} В')  # Напряжение всей батареи
+finally:
+    clover.destroy_node()  # Освобождаем узел
+    rclpy.try_shutdown()   # Завершаем работу с ROS 2</code></pre></div>
+
+<p>Если выводится <code>nan</code>, значение пока недоступно. <a href="simple_offboard.html#telemetry">Справочник телеметрии</a> показывает, какие поля проверить. <code>CloverClient</code> сам переводит целые числа (<code>int</code>) в <code>float</code> для координат, скоростей и углов. Можно писать <code>z=1</code>. В полях типа <code>float</code> исходных сообщений ROS 2 через <code>rclpy</code> пишите <code>1.0</code>, например <code>request.z = 1.0</code>.</p>
+
+<h2 id="distance">Посчитать расстояние и наклон</h2>
+
+<p>Длина вектора даёт прямое расстояние до точки. В примере это точка (1, 0, 1) в локальной системе <code>map</code>. Углы из телеметрии переводим из радиан в градусы.</p>
+
+<div class="code-block"><div class="code-head"><span>python</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>import math
+import rclpy
+from clover_peripherals.clover_client import CloverClient
+
+rclpy.init()              # Подключаемся к ROS 2
+clover = CloverClient()   # Создаём клиент
+try:
+    t = clover.get_telemetry()  # Координаты и ориентация в map
+    if t.connected and all(math.isfinite(v) for v in (t.x, t.y, t.z)):
+        print('До точки, м:', math.dist((t.x, t.y, t.z), (1, 0, 1)))
+    if math.isfinite(t.roll) and math.isfinite(t.pitch):
+        print('Крен, °:', math.degrees(t.roll))
+        print('Тангаж, °:', math.degrees(t.pitch))
+finally:
+    clover.destroy_node()  # Освобождаем узел
+    rclpy.try_shutdown()   # Завершаем работу с ROS 2</code></pre></div>
+
+<h2 id="takeoff">Взлететь и сесть</h2>
+
+<p><code>navigate_wait</code> ждёт прилёта, <code>land_wait</code> дожидается выключения моторов. Оба метода проверяют результат сами. <a href="programming.html#first-flight">Первый полёт по шагам</a>.</p>
+
+<div class="callout warn"><strong>Полётные примеры запускают моторы</strong>
+Проверьте датчики со снятыми винтами. Для полёта выберите свободную площадку, проверьте ручное зависание в <code>POSCTL</code> и держите пульт под рукой. При отклонении от маршрута переключите режим на пульте и посадите дрон.</div>
+
+<div class="code-block"><div class="code-head"><span>python</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>import rclpy
+from clover_peripherals.clover_client import CloverClient
+rclpy.init()              # Подключаемся к ROS 2
+clover = CloverClient()   # Создаём клиент
+clover.navigate_wait(z=1, frame_id='body', auto_arm=True)  # Взлетаем на 1 м
+clover.land_wait()       # Садимся и ждём выключения моторов
+clover.destroy_node()    # Освобождаем узел
+rclpy.shutdown()         # Завершаем работу с ROS 2</code></pre></div>
+
+<div class="callout warn"><strong>Что произойдёт при Ctrl+C</strong>
+<code>Ctrl+C</code> прерывает Python. Узел <code>simple_offboard</code> работает отдельно и может продолжать отправлять последнюю цель. Завершение программы и тайм-аут сами по себе не вызывают посадку. Если скрипт прервался в воздухе, возьмите управление с пульта.</div>
+
+<h2 id="route">Слетать вперёд и вернуться</h2>
+
+<p>Ось X в <code>body</code> смотрит вперёд. Отрицательное X задаёт движение назад. Если курс изменится, обратный путь уже не совпадёт с прямым. Оставьте запас места. При необходимости точного возврата используйте координаты <a href="aruco.html#flight">карты меток</a>.</p>
+
+<div class="code-block"><div class="code-head"><span>python</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>import rclpy
+from clover_peripherals.clover_client import CloverClient
+
+rclpy.init()              # Подключаемся к ROS 2
+clover = CloverClient()   # Создаём клиент
+try:
+    clover.navigate_wait(z=1, frame_id='body', auto_arm=True)  # Взлетаем на 1 м
+    try:
+        clover.navigate_wait(x=0.5, frame_id='body')   # Полметра вперёд
+        clover.navigate_wait(x=-0.5, frame_id='body')  # Полметра назад
+    finally:
+        if rclpy.ok():
+            clover.land_wait()  # Пробуем сесть и при ошибке маршрута
+finally:
+    clover.destroy_node()  # Освобождаем узел
+    rclpy.try_shutdown()   # Завершаем работу с ROS 2</code></pre></div>
+
+<p>У <code>navigate_wait</code> по умолчанию допуск 0,2 м и ожидание 60 с. <code>land_wait</code> ждёт отключения моторов до 30 с. Внутренний <code>finally</code> пробует сесть после взлёта и при ошибке маршрута, если ROS 2 ещё работает. Это не заменяет контроль пилота.</p>
+
+<h2 id="light">Подать световой сигнал</h2>
+
+<p><code>flash</code> показывает две короткие вспышки и возвращает прежний эффект. Метод отправляет запрос один раз, анимацию выполняет узел ленты.</p>
+
+<div class="code-block"><div class="code-head"><span>python</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>import rclpy
+from clover_peripherals.clover_client import CloverClient
+
+rclpy.init()              # Подключаемся к ROS 2
+clover = CloverClient()   # Создаём клиент
+try:
+    r = clover.set_effect('flash', b=255)  # Две синие вспышки
+    print(r.success, r.message)             # Проверяем ответ
+finally:
+    clover.destroy_node()  # Освобождаем узел
+    rclpy.try_shutdown()   # Завершаем работу с ROS 2</code></pre></div>
+
+<p><a href="leds.html#effects">Все эффекты</a> · <a href="camera.html#photo">Снимок с камеры</a> · <a href="laser.html#read">Расстояние до пола</a> · <a href="aruco.html#markers">Проверка ArUco</a> · <a href="config.html#autocalib">Калибровка перед полётом</a></p>
+
+<h2 id="advanced">Продвинутые примеры</h2>
+
+<p>Следующие программы показывают прямую работу с ROS 2. Они читают данные или создают свой топик. Прежде чем запускать их, разберите <a href="ros.html">узлы, топики и QoS</a>.</p>
+
+<h3 id="service">Запрос без CloverClient</h3>
+
+<p>В <code>rclpy</code> нужно создать клиент сервиса, заполнить запрос и обработать ответ. Для полей типа <code>float</code> при прямой работе используйте <code>1.0</code>. Здесь в запросе достаточно имени системы координат.</p>
+
+<div class="code-block"><div class="code-head"><span>python</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>import rclpy
+from clover_msgs.srv import GetTelemetry
+
+rclpy.init()
+node = rclpy.create_node('read_mode')  # Собственный узел
+try:
+    client = node.create_client(GetTelemetry, '/get_telemetry')
+    if not client.wait_for_service(timeout_sec=5):
+        raise TimeoutError('Сервис не найден')
+    request = GetTelemetry.Request(frame_id='map')  # Формируем запрос
+    future = client.call_async(request)              # Отправляем его
+    rclpy.spin_until_future_complete(node, future, timeout_sec=5)
+    if future.done():
+        print(future.result().mode)  # Читаем ответ
+    else:
+        print('Ответ не получен')
+finally:
+    node.destroy_node()
+    rclpy.try_shutdown()</code></pre></div>
+
+<h3 id="video">Свой отладочный топик и запись видео</h3>
+
+<p>Пример обрабатывает основной поток. Очередь из одного кадра помогает избежать задержки. Серое изображение публикуется в <code>/my_camera/debug</code>. Исходные кадры записываются в <code>flight.avi</code> около 10 с. Выберите другое имя, если такой файл уже есть. Частота 30 кадров/с задаёт скорость воспроизведения, которая при пропуске кадров может отличаться от реальной.</p>
+
+<div class="code-block"><div class="code-head"><span>python</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>import time
+import cv2
+import rclpy
+from cv_bridge import CvBridge
+from rclpy.qos import QoSProfile, ReliabilityPolicy
+from sensor_msgs.msg import Image
+
+rclpy.init()
+node = rclpy.create_node('camera_debug')
+qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
+pub = node.create_publisher(Image, '/my_camera/debug', qos)
+bridge = CvBridge()
+codec = cv2.VideoWriter_fourcc(*'MJPG')
+video = cv2.VideoWriter('flight.avi', codec, 30, (320, 240))
+
+def on_frame(msg):
+    frame = bridge.imgmsg_to_cv2(msg, 'bgr8')  # Получаем кадр
+    if frame.shape[:2] != (240, 320):
+        raise ValueError('Проверьте размер основного потока')
+    video.write(frame)                       # Записываем оригинал
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    out = bridge.cv2_to_imgmsg(gray, encoding='mono8')
+    out.header = msg.header                  # Сохраняем время и систему координат
+    pub.publish(out)                         # Отправляем отладочный кадр
+
+try:
+    if not video.isOpened():
+        raise OSError('Не удалось открыть файл видео')
+    node.create_subscription(Image, '/main_camera/image_raw', on_frame, qos)
+    end = time.monotonic() + 10
+    while rclpy.ok() and time.monotonic() &lt; end:
+        rclpy.spin_once(node, timeout_sec=0.2)  # Обрабатываем новые кадры
+finally:
+    video.release()  # Завершаем запись файла
+    node.destroy_node()
+    rclpy.try_shutdown()</code></pre></div>
+
+<h3 id="executor">Две подписки с MultiThreadedExecutor</h3>
+
+<p>Исполнитель вызывает обработчики при получении сообщений. Два разных узла могут параллельно обрабатывать камеру и дальномер. Здесь выводим последний размер кадра и расстояние через 3 с. Для синхронных вызовов <code>CloverClient</code> оставляйте отдельный узел вне этого исполнителя, клиент сам вызывает <code>spin_once</code>.</p>
+
+<div class="code-block"><div class="code-head"><span>python</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>import time
+import rclpy
+from rclpy.executors import MultiThreadedExecutor
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import Image, Range
+
+rclpy.init()
+camera = rclpy.create_node('image_size')
+laser = rclpy.create_node('floor_distance')
+data = {}
+
+def image(msg):
+    data['size'] = (msg.width, msg.height)  # Размер кадра
+
+def distance(msg):
+    data['meters'] = msg.range  # Последнее расстояние
+
+pool = MultiThreadedExecutor(num_threads=2)
+try:
+    camera.create_subscription(Image, '/main_camera/image_raw',
+                               image, qos_profile_sensor_data)
+    laser.create_subscription(Range, '/rangefinder/range',
+                              distance, qos_profile_sensor_data)
+    pool.add_node(camera)  # Отдаём исполнителю оба узла
+    pool.add_node(laser)
+    end = time.monotonic() + 3
+    while rclpy.ok() and time.monotonic() &lt; end:
+        pool.spin_once(timeout_sec=0.2)  # Принимаем сообщения
+finally:
+    pool.shutdown()  # Ждём завершения обработчиков
+    camera.destroy_node()
+    laser.destroy_node()
+    rclpy.try_shutdown()
+print(data)  # При отсутствии сообщений словарь останется пустым</code></pre></div>
+
+<h3 id="tf2">Преобразование координат через TF2</h3>
+
+<p>Буфер хранит связи между системами координат. Слушатель заполняет буфер из ROS 2. На примере постоянного крепления камеры проверим сдвиг её оптического центра относительно <code>base_link</code>. <code>Time()</code> запрашивает последнее доступное преобразование.</p>
+
+<div class="code-block"><div class="code-head"><span>python</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>import time
+import rclpy
+from rclpy.time import Time
+from tf2_ros import Buffer, TransformListener
+
+rclpy.init()
+node = rclpy.create_node('camera_mount')
+buffer = Buffer()
+listener = TransformListener(buffer, node)  # Слушаем изменения TF
+try:
+    end = time.monotonic() + 3
+    while rclpy.ok() and time.monotonic() &lt; end:
+        rclpy.spin_once(node, timeout_sec=0.1)  # Даём слушателю принять данные
+        if buffer.can_transform('base_link', 'main_camera_optical', Time()):
+            tf = buffer.lookup_transform('base_link', 'main_camera_optical', Time())
+            print(tf.transform.translation)  # Сдвиг в метрах
+            break
+    else:
+        print('Проверьте запуск камеры')
+finally:
+    node.destroy_node()
+    rclpy.try_shutdown()</code></pre></div>
+
+<h3 id="mavlink">Чтение MAVLink и каналов пульта</h3>
+
+<p>MAVLink переносит сообщения между PX4 и MAVROS. При стандартном номере системы 1 входящие пакеты можно читать из <code>/uas1/mavlink_source</code>. Для диагностики достаточно вывести номер сообщения, системы и компонента. Топик <code>/uas1/mavlink_sink</code> предназначен для отправки. Для обычного полёта используйте сервисы Clover.</p>
+
+<div class="code-block"><div class="code-head"><span>python</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>import rospy
+from mavros_msgs.msg import Mavlink
+
+rospy.init_node('mavlink_read')  # Запускаем узел через слой совместимости
+try:
+    msg = rospy.wait_for_message('/uas1/mavlink_source', Mavlink, timeout=3)
+    print(msg.msgid, msg.sysid, msg.compid)  # Идентификаторы пакета
+finally:
+    rospy.signal_shutdown('Готово')  # Закрываем узел</code></pre></div>
+
+<p>Если нужны положения тумблеров, удобнее читать уже разобранные данные <code>RCIn</code>. Сверьте индексы при выключенных моторах. Первому каналу соответствует индекс 0.</p>
+
+<div class="code-block"><div class="code-head"><span>python</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>import rospy
+from mavros_msgs.msg import RCIn
+
+rospy.init_node('rc_read')  # Запускаем узел через слой совместимости
+try:
+    msg = rospy.wait_for_message('/mavros/rc/in', RCIn, timeout=3)
+    print(list(msg.channels))  # Значения доступных каналов пульта
+finally:
+    rospy.signal_shutdown('Готово')  # Закрываем узел</code></pre></div>
+
+<h3 id="parameters">Временная диагностика узлов и параметров PX4</h3>
+
+<p>На земле при работающем <a href="aruco.html#enable-aruco">детекторе</a> и Optical Flow проверьте параметры. После проверки верните <code>enabled</code> в исходное состояние. Для постоянной настройки используйте <a href="config.html">clover.yaml</a>.</p>
+
+<div class="code-block"><div class="code-head"><span>bash</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>ros2 param get /aruco_detect enabled
+ros2 param get /optical_flow enabled
+ros2 param list /mavros/param</code></pre></div>
+
+<p>При переносе старого кода <code>rospy.ServiceProxy</code> поддерживает чтение через <code>mavros/param/get</code>. Внутри запрос преобразуется в ROS 2 <code>/mavros/param/get_parameters</code>. Доступные имена зависят от прошивки.</p>
+
+        <nav class="docs-pager" aria-label="Навигация по страницам">
+          <a class="pager-link prev" href="simple_offboard.html"><small>← Назад</small><strong>Автономный полёт (OFFBOARD)</strong></a>
+          <a class="pager-link next" href="camera.html"><small>Далее →</small><strong>Компьютерное зрение (OpenCV)</strong></a>
+        </nav>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

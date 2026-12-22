@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Основы ROS 2 Jazzy · Документация ROS 2</title>
+  <link rel="stylesheet" href="docs.css">
+  <script defer src="docs-search.js"></script>
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <div class="docs-backdrop" id="docs-backdrop"></div>
+  <div class="docs-shell">
+    <aside class="docs-sidebar" id="docs-sidebar">
+      <div class="docs-brand">
+        <a href="index.html">
+          <strong>Документация ROS 2</strong>
+          <span>Ubuntu 24.04 · ROS 2 Jazzy · Python 3.12</span>
+        </a>
+      </div>
+      <div class="docs-search-wrap">
+        <input class="docs-search-input" id="docs-search" type="search" placeholder="Поиск по документации…" autocomplete="off">
+        <div class="docs-search-results" id="docs-search-results"></div>
+      </div>
+      <nav class="docs-nav" aria-label="Разделы документации">
+        <div class="docs-nav-group"><div class="docs-nav-label">Начало работы</div><a href="index.html">Обзор CloverOS</a><a href="image.html">Скачивание и установка образа</a><a href="wifi.html">Wi-Fi, панель и Clever Show</a><a href="config.html">Конфиг clover.yaml и selfcheck</a></div><div class="docs-nav-group"><div class="docs-nav-label">Настройка и навигация</div><a href="camera_setup.html">Настройка камеры</a><a href="aruco.html">Визуальные маркеры (ArUco)</a><a href="optical_flow.html">Навигация по Optical Flow</a><a href="frames.html">Системы координат (TF2)</a></div><div class="docs-nav-group"><div class="docs-nav-label">Программирование (ROS 2)</div><a href="programming.html">Программирование на ROS 2</a><a href="simple_offboard.html">Автономный полёт (OFFBOARD)</a><a href="snippets.html">Примеры кода и сниппеты</a><a href="camera.html">Компьютерное зрение (OpenCV)</a><a href="ros.html" class="active">Основы ROS 2 Jazzy</a><a href="mavros.html">MAVROS 2</a></div><div class="docs-nav-group"><div class="docs-nav-label">Периферия и инструменты</div><a href="laser.html">Лазерный дальномер VL53L1X</a><a href="leds.html">Светодиодная лента WS281x</a><a href="gpio.html">Работа с GPIO, серво и магнитом</a><a href="sonar.html">Ультразвуковой дальномер HC-SR04</a><a href="rviz.html">Визуализация: панель, RViz2 и rqt</a><a href="autolaunch.html">Автозапуск ПО (systemd и launch)</a></div>
+      </nav>
+      <div class="docs-sidebar-footer">
+        <a href="https://github.com/HunterKrendel234/CloverOS" target="_blank" rel="noopener"><span>GitHub CloverOS</span><span>↗</span></a>
+        <a href="https://clover.coex.tech/ru/" target="_blank" rel="noopener"><span>Оригинал Clover (coex.tech)</span><span>↗</span></a>
+      </div>
+    </aside>
+
+    <div class="docs-main">
+      <header class="docs-topbar">
+        <div class="docs-topbar-left">
+          <button class="docs-menu-btn" id="menu-toggle" type="button" aria-label="Меню">☰</button>
+          <span class="docs-breadcrumb">Программирование (ROS 2) / Основы ROS 2 Jazzy</span>
+        </div>
+        <div class="docs-topbar-right">
+          <a class="docs-top-btn" href="https://clover.coex.tech/ru/" target="_blank" rel="noopener">Оригинал Clover (coex.tech)</a>
+          <button class="docs-top-btn" id="theme-toggle" type="button">Светлая тема</button>
+        </div>
+      </header>
+
+      <main class="docs-content">
+        <h1>Основы ROS 2 Jazzy</h1>
+<p class="docs-lead">ROS 2 связывает программы на дроне. Камера отправляет кадры, детектор ищет метки, а ваш скрипт запрашивает состояние и задаёт цель.</p>
+
+<h2>Узлы, топики и сервисы</h2>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Понятие</th><th>Зачем нужно</th><th>Пример</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Узел</td><td>Выполняет отдельную задачу.</td><td><code>/simple_offboard</code> управляет полётом.</td></tr>
+    <tr><td>Топик</td><td>Передаёт последовательность сообщений подписчикам.</td><td><code>/rangefinder/range</code> передаёт замеры.</td></tr>
+    <tr><td>Тип сообщения</td><td>Описывает поля одного сообщения.</td><td><code>sensor_msgs/msg/Range</code> содержит поле <code>range</code>.</td></tr>
+    <tr><td>Сервис</td><td>Принимает один запрос и возвращает ответ.</td><td><code>/get_telemetry</code> отдаёт состояние дрона.</td></tr>
+    <tr><td>Параметр</td><td>Задаёт настройку узла.</td><td><code>length</code> у <code>/aruco_detect</code> задаёт сторону метки.</td></tr>
+    <tr><td>Пакет</td><td>Объединяет код и ресурсы.</td><td><code>clover_peripherals</code> содержит <code>CloverClient</code> и диагностические утилиты.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="cli">Первые команды в терминале</h2>
+
+<p>Войдите как <code>clover</code>. В интерактивном Bash образ уже подключает ROS 2 Jazzy и рабочее пространство. Посмотрите, какие узлы запущены и что они публикуют.</p>
+
+<div class="code-block"><div class="code-head"><span>bash</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>ros2 node list
+ros2 node info /simple_offboard
+ros2 topic list -t
+ros2 service list -t</code></pre></div>
+
+<p>Теперь посмотрите структуру ответа и запросите телеметрию без запуска моторов. Ту же задачу в Python выполняет <a href="simple_offboard.html#telemetry">get_telemetry</a>.</p>
+
+<div class="code-block"><div class="code-head"><span>bash</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>ros2 interface show clover_msgs/srv/GetTelemetry
+ros2 service call /get_telemetry clover_msgs/srv/GetTelemetry "{frame_id: 'map'}"</code></pre></div>
+
+<h2 id="qos">Что делать, если топик есть, а данных нет</h2>
+
+<p>QoS описывает условия доставки. Для камеры и датчиков важны свежие данные. Подписка <code>best_effort</code> допускает пропуски. Для сохранённого сообщения <code>transient_local</code> помогает получить последнее состояние сразу после подключения. Используйте совместимые настройки издателя и подписчика.</p>
+
+<div class="code-block"><div class="code-head"><span>bash</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>ros2 topic info /main_camera/image_raw -v
+ros2 topic echo /rangefinder/range --once --qos-reliability best_effort
+ros2 topic echo /led/state --once --qos-durability transient_local</code></pre></div>
+
+<p><code>--once</code> завершает чтение после первого сообщения. Если данных нет, прервите команду клавишами Ctrl+C и проверьте модуль в <a href="config.html">clover.yaml</a>. Сетевой обмен CycloneDDS по умолчанию ограничен Raspberry Pi. Подробнее о <a href="rviz.html#dds">подключении ПК</a>.</p>
+
+<h2 id="package">Собственный пакет</h2>
+
+<p>Для одиночного скрипта хватает <code>python3 check.py</code>. Если хотите запускать программу через <code>ros2 run</code>, создайте отдельное рабочее пространство. Пример создаёт Python-пакет с узлом <code>hello</code>. Команду создания выполните один раз.</p>
+
+<div class="code-block"><div class="code-head"><span>bash</span><button class="code-copy" type="button">Копировать</button></div>
+<pre><code>source /opt/ros/jazzy/setup.bash
+source ~/clover_ws/install/setup.bash
+mkdir -p ~/my_ws/src
+cd ~/my_ws/src
+ros2 pkg create --build-type ament_python --node-name hello my_clover
+cd ~/my_ws
+colcon build --packages-select my_clover
+source install/setup.bash
+ros2 run my_clover hello</code></pre></div>
+
+<p>Изменяйте <code>~/my_ws/src/my_clover/my_clover/hello.py</code> и повторяйте сборку из <code>~/my_ws</code>. В новом терминале снова подключайте <code>source ~/my_ws/install/setup.bash</code>. Для запуска при включении используйте <a href="autolaunch.html#service">отдельную службу</a>.</p>
+
+        <nav class="docs-pager" aria-label="Навигация по страницам">
+          <a class="pager-link prev" href="camera.html"><small>← Назад</small><strong>Компьютерное зрение (OpenCV)</strong></a>
+          <a class="pager-link next" href="mavros.html"><small>Далее →</small><strong>MAVROS 2</strong></a>
+        </nav>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
